@@ -1,0 +1,14 @@
+SoapKit 1.0.0 — file manifest
+index.html          the whole app (single file)
+soapkit-hero.webp   curing bars photo (AI-generated)
+soapkit-flatlay.webp soap bench flat-lay (AI-generated)
+qa-test.js          headless jsdom QA suite (53 assertions)
+favicon.svg         soap-bar icon
+404.html            friendly not-found page
+robots.txt / sitemap.xml
+README.md           this project, explained
+FORMULAS.md         the maths, in plain words
+SAFETY.md           lye safety rules
+SCENT-NOTES.md      scent loads and behaviour
+CURING.md           the six-week cure
+CHANGELOG.md / CONTRIBUTING.md / PRIVACY.md / LICENSE
