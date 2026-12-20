@@ -12,3 +12,4 @@ SAFETY.md           lye safety rules
 SCENT-NOTES.md      scent loads and behaviour
 CURING.md           the six-week cure
 CHANGELOG.md / CONTRIBUTING.md / PRIVACY.md / LICENSE
+Live: https://abhiramunni.github.io/soapkit/
