@@ -5,3 +5,4 @@
   weighing, feel scores, scent shelf, curing rack, safety checklist,
   cost per bar, copy recipe, localStorage only.
 - QA: 53/53 jsdom assertions, node --check clean.
+Published to GitHub Pages (main, root) on 2026-12-20.
