@@ -58,3 +58,4 @@ step. QA: 53/53 headless jsdom assertions (`qa-test.js`), `node --check`
 clean, zero uncaught errors.
 
 Built as part of a daily helpful-app series. MIT licensed.
+Accessibility: keyboard focus rings, tap-to-skip intro, reduced-motion respected.
