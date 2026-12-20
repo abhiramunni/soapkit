@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoapKit — Cold-Process Soap, Weighed Right</title>
+<meta name="description" content="A friendly cold-process soap calculator: oil blend, exact lye and water grams, scent load, cost per bar and a curing rack. No signup, works offline after first load.">
+<meta property="og:title" content="SoapKit — Cold-Process Soap, Weighed Right">
+<meta property="og:description" content="Pick your oils. SoapKit weighs the lye, water and scent for you — and tracks every batch on the curing rack.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="soapkit-hero.webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a10;--ink2:#5d4632;--bronze:#a9712f;--amber:#e8a33d;--terra:#c05a2e;--rust:#9c3d1e;--card:#fffaf0;--line:#e2cfae;--dark:#241207;--good:#7a6a1f;--shadow:0 18px 44px rgba(64,36,10,.16);--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+::selection{background:var(--amber);color:var(--dark)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 90% at 50% 0%,#4a2a12 0%,var(--dark) 62%);color:#f7ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transition:opacity .6s ease,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .logo{position:relative;animation:rise .9s cubic-bezier(.2,.9,.25,1.2) both}
+#introTitle{position:relative;font-size:clamp(44px,9vw,76px);font-weight:800;letter-spacing:.01em}
+#introTitle span{display:inline-block;opacity:0;animation:rise .7s ease both}
+#introSub{position:relative;letter-spacing:.34em;text-transform:uppercase;font-size:11px;color:#e9c98f;animation:rise .8s .5s ease both}
+#introBar{position:relative;width:min(260px,60vw);height:4px;border-radius:99px;background:rgba(247,234,210,.22);overflow:hidden}
+#introBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));border-radius:99px;animation:fill 3.4s linear both}
+#introSkip{position:relative;background:none;border:1px solid rgba(247,234,210,.4);color:#f7ead2;border-radius:99px;padding:7px 18px;font-size:13px}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fill{to{width:100%}}
+/* header shelf */
+header{position:sticky;top:0;z-index:50;background:rgba(36,18,7,.94);backdrop-filter:blur(10px);color:#f7ead2}
+.head{display:flex;align-items:center;gap:14px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:24px;font-weight:800;color:#f7ead2;text-decoration:none}
+.brand small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#e9c98f;font-weight:600}
+nav.shelf{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+nav.shelf a{color:#f0ddba;text-decoration:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;border:1px solid transparent;transition:.25s}
+nav.shelf a:hover{border-color:rgba(233,201,143,.5);background:rgba(232,163,61,.14);transform:translateY(-1px)}
+.plank{height:10px;background:repeating-linear-gradient(90deg,#6b421e 0 90px,#5d3817 90px 92px),linear-gradient(#7d4f24,#59350f);box-shadow:0 6px 14px rgba(36,18,7,.35)}
+/* hero */
+.hero{position:relative;padding:54px 0 0;overflow:hidden}
+.heroGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:11px;font-weight:800;color:var(--terra)}
+.hero h1{font-size:clamp(40px,6.4vw,68px);font-weight:800;margin:14px 0 16px}
+.hero h1 em{font-style:italic;color:var(--terra)}
+.lede{font-size:18px;color:var(--ink2);max-width:34em}
+.heroBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{background:var(--ink);color:#f7ead2;border:none;border-radius:99px;padding:14px 26px;font-weight:700;box-shadow:var(--shadow);transition:.25s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px);background:var(--rust)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn.amber{background:linear-gradient(135deg,var(--amber),var(--terra));color:#fff7e8}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 8px 22px rgba(64,36,10,.08)}
+.stat b{font-family:Fraunces,serif;font-size:26px;display:block;line-height:1.1}
+.stat span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:700}
+.heroPhoto{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/4.4}
+.heroPhoto img,.flatPhoto img{width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translateY(0)}to{transform:scale(1.12) translateY(-2.5%)}}
+.heroCard{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,250,240,.92);backdrop-filter:blur(8px);border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.heroCard b{font-family:Fraunces,serif;font-size:20px}
+.heroCard span{font-size:12.5px;color:var(--ink2);display:block}
+/* sections as shelves */
+section{padding:56px 0 8px}
+.shelfHead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.shelfHead .no{font-family:Fraunces,serif;font-weight:800;color:var(--terra);font-size:20px}
+.shelfHead h2{font-size:clamp(30px,4.4vw,44px);font-weight:800}
+.helper{color:var(--ink2);max-width:46em;margin-bottom:24px}
+.shelfPlank{height:12px;border-radius:4px;background:repeating-linear-gradient(90deg,#7d4f24 0 110px,#6b421e 110px 112px);box-shadow:0 10px 18px rgba(64,36,10,.22);margin:26px 0 0}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 28px rgba(64,36,10,.09);padding:24px}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--bronze);background:transparent;color:var(--ink);border-radius:99px;padding:9px 17px;font-weight:600;font-size:14px;transition:.22s}
+.chip:hover{transform:translateY(-2px);background:var(--paper2)}
+.chip.on{background:var(--ink);color:#f7ead2;border-color:var(--ink)}
+/* bench */
+.bench{display:grid;grid-template-columns:1.12fr .88fr;gap:26px;align-items:start}
+.ctl{margin-bottom:20px}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14.5px;margin-bottom:6px}
+.ctl label output{font-family:Fraunces,serif;font-size:18px;color:var(--rust)}
+.ctl p{font-size:13px;color:var(--ink2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--terra));outline-offset:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--terra);box-shadow:0 4px 12px rgba(64,36,10,.3);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--terra);cursor:pointer}
+.oilRow{display:grid;grid-template-columns:128px 1fr 92px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.oilRow:last-child{border-bottom:none}
+.oilRow b{font-size:15px}
+.oilRow small{display:block;color:var(--ink2);font-size:12px;font-weight:500}
+.oilRow .grams{text-align:right;font-family:Fraunces,serif;font-size:19px;font-weight:700}
+.oilRow .grams small{font-family:Inter,sans-serif}
+#blendWarn{margin-top:14px;border-radius:14px;padding:12px 16px;font-size:14px;background:#f7e8c8;border:1px solid var(--amber);display:none}
+#blendWarn.show{display:block}
+.mould{position:sticky;top:96px;background:linear-gradient(160deg,#3a2110,#241207);color:#f7ead2;border-radius:24px;padding:26px;box-shadow:var(--shadow)}
+.mould h3{font-size:26px;margin-bottom:4px}
+.mould .sub{color:#e9c98f;font-size:13.5px;margin-bottom:18px}
+.barsGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:20px}
+.barCell{aspect-ratio:.78;border-radius:7px;background:linear-gradient(150deg,#f3dfba,#dfa75e 55%,#c97e3f);box-shadow:inset 0 -6px 10px rgba(120,64,16,.35),0 4px 8px rgba(0,0,0,.3);animation:pop .5s ease both}
+.barCell.empty{background:rgba(247,234,210,.1);box-shadow:inset 0 0 0 1.5px rgba(247,234,210,.25)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.weigh{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.weigh div{background:rgba(247,234,210,.08);border:1px solid rgba(233,201,143,.3);border-radius:14px;padding:13px 15px}
+.weigh b{font-family:Fraunces,serif;font-size:27px;display:block;line-height:1.1}
+.weigh span{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#e9c98f;font-weight:700}
+#verdict{margin-top:16px;background:rgba(232,163,61,.16);border:1px solid rgba(232,163,61,.45);border-radius:14px;padding:13px 16px;font-size:14.5px}
+#warnBox{margin-top:12px;font-size:13.5px;color:#ffd9a8}
+#warnBox p{margin-top:6px}
+.mould .btn{width:100%;margin-top:18px;text-align:center}
+/* properties */
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.prop{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.prop b{font-family:Fraunces,serif;font-size:30px;display:block}
+.prop span{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--terra)}
+.prop p{font-size:13px;color:var(--ink2);margin-top:6px}
+.meter{height:9px;border-radius:99px;background:var(--paper2);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--terra));transition:width .6s ease}
+/* scent */
+.scentGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scent{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;transition:.25s;color:var(--ink)}
+.scent:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--amber)}
+.scent.on{border-color:var(--terra);background:#fdf1dc}
+.scent h3{font-size:21px;margin-bottom:5px}
+.scent p{font-size:13.5px;color:var(--ink2)}
+.scent .load{margin-top:10px;font-weight:800;color:var(--rust);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+/* cure rack */
+.rack{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.batch{background:linear-gradient(180deg,var(--card),#f8ecd4);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative}
+.batch h3{font-size:21px;padding-right:34px}
+.batch .meta{font-size:13px;color:var(--ink2);margin:5px 0 12px}
+.batch .ready{font-weight:800;color:var(--rust)}
+.batch .del{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:16px;line-height:1}
+.batch .del:hover{background:#f6d9c8}
+.addRow{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.addRow input[type=text]{flex:1;min-width:220px;padding:14px 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font:inherit}
+.priceRow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.priceRow label{font-size:13px;font-weight:700;color:var(--ink2)}
+.priceRow input{width:100%;margin-top:5px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font:inherit;font-weight:700}
+/* safety + guides */
+.split{display:grid;grid-template-columns:.92fr 1.08fr;gap:26px;align-items:start}
+.flatPhoto{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/3.4}
+.check{display:flex;gap:13px;align-items:flex-start;padding:13px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.check:last-child{border-bottom:none}
+.check input{width:22px;height:22px;accent-color:var(--terra);flex:none;margin-top:2px}
+.check b{font-size:15px}
+.check p{font-size:13.5px;color:var(--ink2)}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;transition:.25s}
+.guide:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.guide .n{font-family:Fraunces,serif;font-weight:800;color:var(--amber);font-size:26px}
+.guide h3{font-size:20px;margin:6px 0 7px}
+.guide p{font-size:14px;color:var(--ink2)}
+.danger{background:#f9e3d2;border:1.5px solid var(--terra);border-radius:18px;padding:20px 22px;margin-top:22px}
+.danger b{color:var(--rust)}
+footer{margin-top:70px;background:var(--dark);color:#e9d9bc;padding:44px 0 54px}
+footer .wrap{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer p{color:#cdb894}
+.footBtns{display:flex;gap:10px;flex-wrap:wrap}
+.footBtns button{background:transparent;border:1.5px solid rgba(233,201,143,.55);color:#f7ead2;border-radius:99px;padding:10px 18px;font-weight:600}
+.footBtns button:hover{background:rgba(232,163,61,.18)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:#f7ead2;padding:14px 24px;border-radius:99px;font-weight:600;box-shadow:var(--shadow);z-index:80;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#coach{position:fixed;left:20px;bottom:20px;z-index:70;max-width:340px;background:var(--card);border:1.5px solid var(--amber);border-radius:20px;box-shadow:var(--shadow);padding:20px;display:none}
+#coach.show{display:block;animation:rise .5s ease both}
+#coach h3{font-size:20px;margin-bottom:6px}
+#coach p{font-size:14px;color:var(--ink2)}
+#coach .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+#coach .dots{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--terra)}
+#coach button{border:none;border-radius:99px;padding:9px 18px;font-weight:700;background:var(--ink);color:#f7ead2}
+#coach button.skip{background:none;color:var(--ink2)}
+@media(max-width:920px){.heroGrid,.bench,.split{grid-template-columns:1fr}.mould{position:static}.props{grid-template-columns:repeat(2,1fr)}.scentGrid,.rack,.guides{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}nav.shelf{display:none}}
+@media(max-width:560px){.scentGrid,.rack,.guides,.priceRow{grid-template-columns:1fr}.oilRow{grid-template-columns:104px 1fr 76px}.weigh b{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+@media print{header,#intro,#coach,#toast,.heroBtns,.addRow,.footBtns{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <canvas id="bubbles"></canvas>
+  <div class="logo" aria-hidden="true"><svg width="86" height="62" viewBox="0 0 86 62"><rect x="8" y="22" width="70" height="34" rx="9" fill="#e8a33d"/><path d="M8 31c12-9 22 6 35-2s23 5 35-2v-5a9 9 0 0 0-9-9H17a9 9 0 0 0-9 9z" fill="#f7ead2"/><circle cx="28" cy="12" r="5" fill="none" stroke="#f7ead2" stroke-width="2.4"/><circle cx="46" cy="7" r="3.6" fill="none" stroke="#e8a33d" stroke-width="2.2"/><circle cx="60" cy="14" r="2.8" fill="none" stroke="#f7ead2" stroke-width="2"/></svg></div>
+  <div id="introTitle" aria-label="SoapKit"></div>
+  <div id="introSub">Cold process · weighed right</div>
+  <div id="introBar"><i></i></div>
+  <button id="introSkip" type="button">Tap to skip</button>
+</div>
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top"><svg width="40" height="30" viewBox="0 0 86 62" aria-hidden="true"><rect x="8" y="22" width="70" height="34" rx="9" fill="#e8a33d"/><path d="M8 31c12-9 22 6 35-2s23 5 35-2v-5a9 9 0 0 0-9-9H17a9 9 0 0 0-9 9z" fill="#f7ead2"/><circle cx="30" cy="11" r="5" fill="none" stroke="#f7ead2" stroke-width="3"/><circle cx="52" cy="8" r="3.4" fill="none" stroke="#e8a33d" stroke-width="2.6"/></svg><span>SoapKit<small>Weighed right</small></span></a>
+    <nav class="shelf" aria-label="Sections">
+      <a href="#bench">Recipe bench</a><a href="#feel">How it feels</a><a href="#scent">Scent shelf</a><a href="#rack">Curing rack</a><a href="#safety">Safety</a><a href="#guides">Guides</a>
+    </nav>
+  </div>
+  <div class="plank" aria-hidden="true"></div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div class="heroGrid">
+      <div>
+        <p class="eyebrow">Cold-process soap calculator</p>
+        <h1>Good soap is just <em>good weighing.</em></h1>
+        <p class="lede">Pick your oils and SoapKit works out the exact lye, water and scent in grams — then tracks every batch on the curing rack until it is ready to use. No signup, nothing leaves your phone.</p>
+        <div class="heroBtns">
+          <a class="btn amber" href="#bench">Weigh my recipe</a>
+          <a class="btn ghost" href="#safety">Read the safety rules first</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="statLye">112.4 g</b><span>Lye (NaOH)</span></div>
+          <div class="stat"><b id="statBars">11 bars</b><span>From this batch</span></div>
+          <div class="stat"><b id="statCost">₹40</b><span>Cost per bar</span></div>
+          <div class="stat"><b id="statRack">2 batches</b><span>On the rack</span></div>
+        </div>
+      </div>
+      <figure class="heroPhoto">
+        <img class="heroImg" src="soapkit-hero.webp" alt="Handmade ivory and terracotta soap bars curing on a wooden rack in golden light" onerror="this.style.display='none'">
+        <figcaption class="heroCard"><div><b id="heroRecipe">Gentle Everyday</b><span id="heroLine">800 g oils · 5% superfat · ready in about 6 weeks</span></div><b id="heroBars">11 bars</b></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="bench" class="reveal">
+    <div class="shelfHead"><span class="no">Shelf 01</span><h2>The recipe bench</h2></div>
+    <p class="helper">Start from a trusted blend, then slide the oils around. SoapKit re-weighs the lye instantly — that one number is the whole game, so it is always on screen in the mould card.</p>
+    <div class="chips" id="presetRow" role="group" aria-label="Recipe presets"></div>
+    <div style="height:22px"></div>
+    <div class="bench">
+      <div class="card">
+        <div class="ctl">
+          <label for="oilTotal">Total oils <output id="oilTotalOut">800 g</output></label>
+          <input type="range" id="oilTotal" min="300" max="2000" step="50" value="800">
+          <p>A first batch of 500–800 g is kind to beginners: enough bars to share, small enough to forgive a mistake.</p>
+        </div>
+        <div id="oilRows"></div>
+        <div id="blendWarn" role="status"></div>
+        <div style="height:18px"></div>
+        <div class="ctl">
+          <label for="superfatRange">Superfat — spare oil left in the bar <output id="superfatOut">5%</output></label>
+          <input type="range" id="superfatRange" min="0" max="12" step="1" value="5">
+          <p>5% is the friendly standard. More feels gentler but can go soft and spotty; 0% can bite.</p>
+        </div>
+        <div class="ctl">
+          <label for="concRange">Lye concentration <output id="concOut">33%</output></label>
+          <input type="range" id="concRange" min="25" max="40" step="1" value="33">
+          <p>Higher means less water, faster unmoulding and faster trace. 33% gives you calm working time.</p>
+        </div>
+        <div class="ctl">
+          <label for="fragRange">Scent load <output id="fragOut">3%</output></label>
+          <input type="range" id="fragRange" min="0" max="6" step="0.5" value="3">
+          <p id="scentLine">Scent: Marigold and orange. Always obey the supplier IFRA limit for your fragrance.</p>
+        </div>
+        <div class="ctl" style="margin-bottom:0">
+          <label for="barRange">Bar size <output id="barOut">100 g</output></label>
+          <input type="range" id="barRange" min="60" max="150" step="5" value="100">
+          <p>100 g is the classic hand bar. Smaller bars are perfect for guest soaps and gifts.</p>
+        </div>
+      </div>
+      <aside class="mould" aria-live="polite">
+        <h3>Your mould, weighed</h3>
+        <p class="sub" id="mouldSub">Gentle Everyday · weigh everything, trust nothing by eye</p>
+        <div class="barsGrid" id="barsGrid" aria-hidden="true"></div>
+        <div class="weigh">
+          <div><b id="lyeG">112.4 g</b><span>Lye · NaOH</span></div>
+          <div><b id="waterG">228 g</b><span>Water</span></div>
+          <div><b id="fragG">24 g</b><span>Scent</span></div>
+          <div><b id="batchG">1,165 g</b><span>Whole batch</span></div>
+          <div><b id="barsCount">11</b><span>Bars at 100 g</span></div>
+          <div><b id="costBar">₹40</b><span>Cost per bar</span></div>
+        </div>
+        <p id="verdict">A balanced everyday bar: firm, kind, with a modest creamy lather.</p>
+        <div id="warnBox"></div>
+        <button class="btn amber" id="copyRecipe" type="button">Copy the full recipe</button>
+      </aside>
+    </div>
+    <div class="card" style="margin-top:22px">
+      <h3 class="serif" style="font-size:22px">What your ingredients cost</h3>
+      <p class="helper" style="margin:6px 0 0">Rough Indian prices are filled in. Change them to your supplier and the cost per bar updates everywhere.</p>
+      <div class="priceRow">
+        <label>Oils, blended ₹ per kg<input type="number" id="priceOil" min="0" step="10" value="450"></label>
+        <label>Scent ₹ per kg<input type="number" id="priceFrag" min="0" step="50" value="3000"></label>
+        <label>Lye ₹ per kg<input type="number" id="priceLye" min="0" step="10" value="120"></label>
+      </div>
+      <p class="helper" style="margin:14px 0 0" id="costLine">Batch cost about ₹446 — oils ₹360, scent ₹72, lye ₹13.</p>
+    </div>
+    <div class="shelfPlank" aria-hidden="true"></div>
+  </section>
+
+  <section id="feel" class="reveal">
+    <div class="shelfHead"><span class="no">Shelf 02</span><h2>How the bar will feel</h2></div>
+    <p class="helper">Five plain scores, weighted from your oil blend. They are a compass, not a promise — your water, cure time and skin all get a vote.</p>
+    <div class="props" id="propGrid"></div>
+    <div class="shelfPlank" aria-hidden="true"></div>
+  </section>
+
+  <section id="scent" class="reveal">
+    <div class="shelfHead"><span class="no">Shelf 03</span><h2>The scent shelf</h2></div>
+    <p class="helper">Six blends that behave in cold process. Tap one and its load lands on the bench above. Florals and spices can speed up trace, so pour with confidence.</p>
+    <div class="scentGrid" id="scentGrid"></div>
+    <div class="shelfPlank" aria-hidden="true"></div>
+  </section>
+
+  <section id="rack" class="reveal">
+    <div class="shelfHead"><span class="no">Shelf 04</span><h2>The curing rack</h2></div>
+    <p class="helper">Cold-process soap needs about six weeks of airy curing. It is safe far sooner, but it gets harder, milder and longer-lasting every week it rests.</p>
+    <div class="rack" id="cureGrid"></div>
+    <div class="addRow">
+      <input type="text" id="batchName" maxlength="48" placeholder="Name this batch — e.g. Neem and tulsi, Sunday pour" aria-label="Batch name">
+      <button class="btn" id="addBatch" type="button">Put this recipe on the rack</button>
+    </div>
+    <p class="helper" style="margin-top:12px" id="rackLine">Two sample batches are resting so you can see how the rack works.</p>
+    <div class="shelfPlank" aria-hidden="true"></div>
+  </section>
+
+  <section id="safety" class="reveal">
+    <div class="shelfHead"><span class="no">Shelf 05</span><h2>Safety, before beauty</h2></div>
+    <p class="helper">Lye is a wonderful servant and a terrible surprise. Tick these off once and they stay ticked on this device.</p>
+    <div class="split">
+      <figure class="flatPhoto"><img class="flatImg" src="soapkit-flatlay.webp" alt="Soap-making bench with a wooden mould of fresh batter, olive oil, coconut and a brass scale" loading="lazy" onerror="this.style.display='none'"></figure>
+      <div class="card">
+        <div id="safetyList"></div>
+        <p class="helper" style="margin:14px 0 0" id="safetyPlain">0 of 8 safety habits ticked.</p>
+      </div>
+    </div>
+    <div class="danger"><b>The one rule that never bends:</b> always add lye to water, never water to lye — and never use aluminium. If lye solution touches skin, rinse under running water for at least 15 minutes and seek medical help for eyes or large areas. SoapKit numbers are indicative: double-check any new recipe in a second calculator before you pour.</div>
+    <div class="shelfPlank" aria-hidden="true"></div>
+  </section>
+
+  <section id="guides" class="reveal">
+    <div class="shelfHead"><span class="no">Shelf 06</span><h2>Six small guides</h2></div>
+    <p class="helper">The whole craft in six honest paragraphs. Read one while the lye water cools.</p>
+    <div class="guides" id="guideGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:#f7ead2">SoapKit</strong> — a single-file soap bench. Your recipes, rack and ticks live only in this browser (localStorage). SAP values are standard published figures; always verify a new recipe twice, wear your goggles, and let the bars cure.</p>
+    <div class="footBtns">
+      <button id="removeSamples" type="button">Remove sample batches</button>
+      <button id="eraseAll" type="button">Erase everything</button>
+    </div>
+  </div>
+</footer>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <h3 id="coachTitle">Welcome to the bench</h3>
+  <p id="coachText">Pick a blend, slide the oils, and the mould card weighs your lye in grams.</p>
+  <div class="row"><span class="dots" id="coachDots">1 / 3</span><span><button class="skip" id="coachSkip" type="button">Skip</button> <button id="coachNext" type="button">Next</button></span></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n,d){return Number(n).toLocaleString("en-IN",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function dayMs(){return 86400000}
+function todayStart(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function dateLabel(ts){return new Date(ts).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+
+var OILS=[
+ {id:"coconut",name:"Coconut oil",note:"Hard bar, big bubbles",sap:0.183,hard:79,clean:67,cond:10,bubbly:67,creamy:12},
+ {id:"olive",name:"Olive oil",note:"Gentle, slow, kind",sap:0.135,hard:17,clean:0,cond:82,bubbly:0,creamy:17},
+ {id:"shea",name:"Shea butter",note:"Creamy, luxurious",sap:0.128,hard:45,clean:0,cond:69,bubbly:0,creamy:45},
+ {id:"sunflower",name:"Sunflower oil",note:"Light, local, affordable",sap:0.134,hard:11,clean:0,cond:88,bubbly:0,creamy:11},
+ {id:"castor",name:"Castor oil",note:"Lather booster, a little goes far",sap:0.128,hard:0,clean:0,cond:98,bubbly:98,creamy:90},
+ {id:"neem",name:"Neem oil",note:"Herbal, earthy, beloved in India",sap:0.139,hard:32,clean:8,cond:70,bubbly:8,creamy:32}
+];
+var PRESETS=[
+ {id:"gentle",name:"Gentle Everyday",blend:{coconut:30,olive:40,shea:15,sunflower:10,castor:5,neem:0}},
+ {id:"castile",name:"Olive Castile",blend:{coconut:0,olive:90,shea:0,sunflower:0,castor:10,neem:0}},
+ {id:"coconut",name:"Coconut Classic",blend:{coconut:70,olive:20,shea:0,sunflower:0,castor:10,neem:0}},
+ {id:"shea",name:"Shea Luxury",blend:{coconut:25,olive:35,shea:30,sunflower:5,castor:5,neem:0}},
+ {id:"neem",name:"Neem Herbal",blend:{coconut:30,olive:30,shea:10,sunflower:10,castor:5,neem:15}}
+];
+var SCENTS=[
+ {name:"Marigold and orange",load:3,note:"Sunny and cheerful. Dried petals on top, never inside — they brown."},
+ {name:"Sandalwood and vanilla",load:3.5,note:"Warm and calm. Vanilla darkens batter to a deep tan, plan for it."},
+ {name:"Lemongrass and tulsi",load:3,note:"Fresh and herbal. Anchors well with a spoon of kaolin clay."},
+ {name:"Rose and geranium",load:2.5,note:"Soft floral. Florals trace fast — soap cool and move quickly."},
+ {name:"Coffee and cocoa",load:2,note:"Rich and earthy. Fine grounds make a gentle scrub bar."},
+ {name:"Unscented, just soap",load:0,note:"The honest bar. Perfect for babies, gifts and sensitive skin."}
+];
+var SAFETY=[
+ {t:"Goggles and gloves on",p:"Splash-proof goggles, not spectacles. Lye does not forgive eyes."},
+ {t:"Lye into water, never the reverse",p:"Sprinkle lye into cool water and stir. The jug will heat up — that is normal."},
+ {t:"No aluminium, ever",p:"Lye eats aluminium and makes hydrogen. Steel, glass or sturdy plastic only."},
+ {t:"Weigh, do not scoop",p:"A kitchen scale in grams. Cups lie; grams do not."},
+ {t:"Kids and pets out of the room",p:"One calm hour. The batter can wait, small hands cannot."},
+ {t:"Vinegar nearby, water closer",p:"For surfaces. For skin, plain running water for 15 minutes."},
+ {t:"Label every jug",p:"Lye water looks exactly like water. A strip of tape saves the day."},
+ {t:"Cure before you gift",p:"Six airy weeks. A zap test is not a substitute for patience."}
+];
+var GUIDES=[
+ {t:"Trace, in plain words",p:"Trace is when the batter thickens like thin custard and leaves a trail on the surface. Light trace for swirls, medium for layers, thick for sculpted tops. Warm oils and floral scents hurry it along."},
+ {t:"Why superfat matters",p:"Superfat is oil deliberately left unsaponified. At 5% the bar feels kinder and forgives small weighing errors. Push past 8% and bars can stay soft, sweat oil and develop orange spots."},
+ {t:"Water discount, gently",p:"Less water (higher lye concentration) unmoulds sooner and cures faster, but trace arrives quicker. Beginners should stay near 33% until pouring feels boring — boring is good."},
+ {t:"The six-week cure",p:"Saponification finishes in days; curing is about water leaving and the crystal structure settling. Bars get harder, lather improves and the bar lasts twice as long in the dish."},
+ {t:"Colour the Indian way",p:"Turmeric gives gold that fades to cream, manjistha gives rose, indigo gives slate blue, cocoa gives brown. Natural colours are softer and less predictable — test in a small batch."},
+ {t:"Selling your bars",p:"Price from your cost per bar, then add packaging, your time and a margin. In India, cosmetics sold to the public need licensing — check your state FDA rules before the first sale."}
+];
+var PROPS=[
+ {id:"hard",name:"Hardness",note:"How long the bar lasts in the dish."},
+ {id:"clean",name:"Cleansing",note:"How eagerly it strips oil. High can dry."},
+ {id:"cond",name:"Conditioning",note:"How kind it feels after rinsing."},
+ {id:"bubbly",name:"Bubbly lather",note:"Big, quick, joyful bubbles."},
+ {id:"creamy",name:"Creamy lather",note:"Dense, stable, lotion-like foam."}
+];
+
+function calc(s){
+ var totalPct=0;OILS.forEach(function(o){totalPct+=Number(s.blend[o.id]||0)});
+ if(totalPct<=0)totalPct=100;
+ var rows=OILS.map(function(o){
+   var pct=Number(s.blend[o.id]||0)/totalPct*100;
+   var grams=s.oilTotal*pct/100;
+   return{id:o.id,name:o.name,pct:pct,grams:grams,lye:grams*o.sap};
+ });
+ var rawLye=rows.reduce(function(a,r){return a+r.lye},0);
+ var lye=rawLye*(1-s.superfat/100);
+ var water=lye*(100-s.conc)/s.conc;
+ var frag=s.oilTotal*s.frag/100;
+ var batch=s.oilTotal+lye+water+frag;
+ var bars=Math.max(0,Math.floor(batch/s.barWeight));
+ var cost=s.oilTotal/1000*s.prices.oil+frag/1000*s.prices.frag+lye/1000*s.prices.lye;
+ var props={};
+ PROPS.forEach(function(p){
+   props[p.id]=Math.round(OILS.reduce(function(a,o){return a+o[p.id]*(Number(s.blend[o.id]||0)/totalPct)},0));
+ });
+ var warnings=[];
+ var share=function(id){return Number(s.blend[id]||0)/totalPct*100};
+ if(share("coconut")>40&&s.superfat<8)warnings.push("Coconut above 40% can feel drying — raise superfat towards 8% or soften the blend.");
+ if(share("castor")>10)warnings.push("Castor above 10% often makes bars sticky and soft. A little truly goes far.");
+ if(s.frag>5)warnings.push("Scent above 5% is risky — check the IFRA limit on your supplier sheet before pouring.");
+ if(s.superfat===0)warnings.push("Zero superfat leaves no safety margin. Even 3% is kinder.");
+ if(s.conc>=38)warnings.push("A 38%+ lye concentration traces fast. Have the mould ready before you blend.");
+ if(share("olive")>=80)warnings.push("A high-olive bar is famously gentle and famously slow — give it a longer cure, 8 weeks or more.");
+ return{rows:rows,totalPct:totalPct,rawLye:rawLye,lye:lye,water:water,frag:frag,batch:batch,bars:bars,cost:cost,costBar:bars?cost/bars:0,props:props,warnings:warnings};
+}
+
+var KEY="soapkit_v1";
+function seed(){
+ var t=todayStart();
+ return{
+  recipeName:"Gentle Everyday",scentName:"Marigold and orange",
+  oilTotal:800,blend:{coconut:30,olive:40,shea:15,sunflower:10,castor:5,neem:0},
+  superfat:5,conc:33,frag:3,barWeight:100,
+  prices:{oil:450,frag:3000,lye:120},
+  batches:[
+   {id:"s1",name:"Marigold coconut",poured:t-18*dayMs(),bars:11,cureDays:42,sample:true},
+   {id:"s2",name:"Olive castile, first try",poured:t-50*dayMs(),bars:9,cureDays:56,sample:true}
+  ],
+  safety:{},seen:false
+ };
+}
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!state.blend||!state.batches)state=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+save();
+
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}
+
+/* intro */
+var titleEl=$("#introTitle");
+"SoapKit".split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(0.15+i*0.09)+"s";titleEl.appendChild(s)});
+var introDone=false;
+function hideIntro(){if(introDone)return;introDone=true;$("#intro").classList.add("hide");maybeCoach()}
+$("#intro").addEventListener("click",hideIntro);
+$("#intro").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "||e.key==="Escape")hideIntro()});
+setTimeout(hideIntro,state.seen?1400:3800);
+(function bubbles(){
+ var c=$("#bubbles");if(!c||!c.getContext)return;var ctx=c.getContext("2d");if(!ctx)return;
+ function size(){c.width=c.offsetWidth;c.height=c.offsetHeight}size();
+ var pts=[];for(var i=0;i<42;i++)pts.push({x:Math.random(),y:Math.random(),r:2+Math.random()*9,s:.0006+Math.random()*.0016,o:.15+Math.random()*.5});
+ (function draw(){
+   if(introDone)return;
+   ctx.clearRect(0,0,c.width,c.height);
+   pts.forEach(function(p){p.y-=p.s;if(p.y<-0.03){p.y=1.03;p.x=Math.random()}
+     ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,p.r,0,7);
+     ctx.strokeStyle="rgba(247,234,210,"+p.o+")";ctx.lineWidth=1.4;ctx.stroke();
+     ctx.beginPath();ctx.arc(p.x*c.width-p.r*.35,p.y*c.height-p.r*.35,p.r*.22,0,7);
+     ctx.fillStyle="rgba(247,234,210,"+(p.o*.8)+")";ctx.fill();});
+   requestAnimationFrame(draw);
+ })();
+})();
+
+/* coach */
+var coachStep=0;
+var COACH=[
+ {t:"Welcome to the bench",p:"Pick a blend, slide the oils, and the mould card weighs your lye in grams."},
+ {t:"The rack remembers",p:"Pour a batch, tap the rack button, and SoapKit counts the curing weeks for you."},
+ {t:"Safety first, always",p:"Goggles, gloves, lye into water. The checklist on shelf 05 keeps you honest."}
+];
+function maybeCoach(){if(state.seen)return;$("#coach").classList.add("show");renderCoach()}
+function renderCoach(){$("#coachTitle").textContent=COACH[coachStep].t;$("#coachText").textContent=COACH[coachStep].p;$("#coachDots").textContent=(coachStep+1)+" / 3";$("#coachNext").textContent=coachStep===2?"Start weighing":"Next"}
+function endCoach(){$("#coach").classList.remove("show");state.seen=true;save()}
+$("#coachNext").addEventListener("click",function(){if(coachStep<2){coachStep++;renderCoach()}else endCoach()});
+$("#coachSkip").addEventListener("click",endCoach);
+
+/* build controls */
+var presetRow=$("#presetRow");
+PRESETS.forEach(function(p){
+ var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=p.name;b.setAttribute("data-preset",p.id);
+ b.addEventListener("click",function(){
+   state.blend=JSON.parse(JSON.stringify(p.blend));state.recipeName=p.name;save();syncControls();render();
+   toast(p.name+" loaded on the bench.");
+ });
+ presetRow.appendChild(b);
+});
+var oilRows=$("#oilRows");
+OILS.forEach(function(o){
+ var row=document.createElement("div");row.className="oilRow";
+ row.innerHTML='<div><b>'+esc(o.name)+'</b><small>'+esc(o.note)+'</small></div>'+
+  '<input type="range" min="0" max="100" step="1" data-oil="'+o.id+'" aria-label="'+esc(o.name)+' percent">'+
+  '<div class="grams"><span data-grams="'+o.id+'">0 g</span><small data-pct="'+o.id+'">0%</small></div>';
+ oilRows.appendChild(row);
+});
+$$("[data-oil]").forEach(function(inp){
+ inp.addEventListener("input",function(){
+   state.blend[inp.getAttribute("data-oil")]=Number(inp.value);
+   state.recipeName="My own blend";save();render();
+ });
+});
+function bindRange(id,key,outId,suffix){
+ var el=$(id);
+ el.addEventListener("input",function(){state[key]=Number(el.value);save();render()});
+}
+bindRange("#oilTotal","oilTotal");bindRange("#superfatRange","superfat");
+bindRange("#concRange","conc");bindRange("#fragRange","frag");bindRange("#barRange","barWeight");
+[["#priceOil","oil"],["#priceFrag","frag"],["#priceLye","lye"]].forEach(function(pair){
+ $(pair[0]).addEventListener("input",function(){state.prices[pair[1]]=Math.max(0,Number(this.value)||0);save();render()});
+});
+function syncControls(){
+ $("#oilTotal").value=state.oilTotal;$("#superfatRange").value=state.superfat;
+ $("#concRange").value=state.conc;$("#fragRange").value=state.frag;$("#barRange").value=state.barWeight;
+ $("#priceOil").value=state.prices.oil;$("#priceFrag").value=state.prices.frag;$("#priceLye").value=state.prices.lye;
+ $$("[data-oil]").forEach(function(inp){inp.value=state.blend[inp.getAttribute("data-oil")]||0});
+}
+
+function verdictFor(r){
+ var p=r.props;
+ if(p.clean>=35)return "A strong cleansing bar — great for hands and kitchen, watch it on dry skin.";
+ if(p.cond>=68)return "A gentle, conditioning bar. Soft lather, kind rinse, happy winter skin.";
+ if(p.hard>=55)return "A hard, long-lasting bar with confident bubbles. A workhorse for the family bathroom.";
+ if(p.bubbly>=35)return "A bubbly, joyful bar — the kind children ask for by name.";
+ return "A balanced everyday bar: firm, kind, with a modest creamy lather.";
+}
+
+function render(){
+ var r=calc(state);
+ $("#oilTotalOut").textContent=fmt(state.oilTotal)+" g";
+ $("#superfatOut").textContent=state.superfat+"%";
+ $("#concOut").textContent=state.conc+"%";
+ $("#fragOut").textContent=(state.frag%1?state.frag.toFixed(1):state.frag)+"%";
+ $("#barOut").textContent=state.barWeight+" g";
+ $("#scentLine").textContent="Scent: "+state.scentName+". Always obey the supplier IFRA limit for your fragrance.";
+ r.rows.forEach(function(row){
+   var g=document.querySelector('[data-grams="'+row.id+'"]');
+   var p=document.querySelector('[data-pct="'+row.id+'"]');
+   if(g)g.textContent=fmt(Math.round(row.grams))+" g";
+   if(p)p.textContent=(Math.round(row.pct*10)/10)+"% of oils";
+ });
+ var bw=$("#blendWarn");
+ if(Math.round(r.totalPct)!==100){
+   bw.textContent="Your sliders add up to "+Math.round(r.totalPct)+"%, so SoapKit has scaled them to 100% for the maths. The grams beside each oil are the true amounts to weigh.";
+   bw.classList.add("show");
+ }else{bw.classList.remove("show");bw.textContent=""}
+ $$("#presetRow .chip").forEach(function(ch){
+   var p=PRESETS.filter(function(x){return x.id===ch.getAttribute("data-preset")})[0];
+   ch.classList.toggle("on",!!p&&p.name===state.recipeName);
+ });
+ $("#lyeG").textContent=fmt(r.lye,1)+" g";
+ $("#waterG").textContent=fmt(Math.round(r.water))+" g";
+ $("#fragG").textContent=fmt(Math.round(r.frag))+" g";
+ $("#batchG").textContent=fmt(Math.round(r.batch))+" g";
+ $("#barsCount").textContent=r.bars;
+ $("#costBar").textContent="₹"+fmt(Math.round(r.costBar));
+ $("#verdict").textContent=verdictFor(r);
+ $("#warnBox").innerHTML=r.warnings.map(function(w){return "<p>"+esc(w)+"</p>"}).join("");
+ $("#mouldSub").textContent=state.recipeName+" · weigh everything, trust nothing by eye";
+ var grid=$("#barsGrid");grid.innerHTML="";
+ var cells=Math.max(12,Math.min(24,r.bars));
+ for(var i=0;i<cells;i++){
+   var d=document.createElement("div");d.className="barCell"+(i<r.bars?"":" empty");
+   d.style.animationDelay=(i*0.03)+"s";grid.appendChild(d);
+ }
+ $("#statLye").textContent=fmt(r.lye,1)+" g";
+ $("#statBars").textContent=r.bars+" bars";
+ $("#statCost").textContent="₹"+fmt(Math.round(r.costBar));
+ $("#statRack").textContent=state.batches.length+(state.batches.length===1?" batch":" batches");
+ $("#heroRecipe").textContent=state.recipeName;
+ $("#heroLine").textContent=fmt(state.oilTotal)+" g oils · "+state.superfat+"% superfat · ready in about 6 weeks";
+ $("#heroBars").textContent=r.bars+" bars";
+ var oilCost=state.oilTotal/1000*state.prices.oil,fragCost=r.frag/1000*state.prices.frag,lyeCost=r.lye/1000*state.prices.lye;
+ $("#costLine").textContent="Batch cost about ₹"+fmt(Math.round(r.cost))+" — oils ₹"+fmt(Math.round(oilCost))+", scent ₹"+fmt(Math.round(fragCost))+", lye ₹"+fmt(Math.round(lyeCost))+". That is ₹"+fmt(Math.round(r.costBar))+" a bar before packaging and your time.";
+ /* properties */
+ $("#propGrid").innerHTML=PROPS.map(function(p){
+   var v=r.props[p.id];
+   return '<div class="prop"><span>'+esc(p.name)+'</span><b>'+v+'</b><div class="meter"><i style="width:'+v+'%"></i></div><p>'+esc(p.note)+'</p></div>';
+ }).join("");
+ renderRack();renderSafety();renderScents();
+}
+
+function renderScents(){
+ $("#scentGrid").innerHTML=SCENTS.map(function(s,i){
+   return '<button type="button" class="scent'+(state.scentName===s.name?" on":"")+'" data-scent="'+i+'"><h3>'+esc(s.name)+'</h3><p>'+esc(s.note)+'</p><p class="load">'+(s.load?s.load+"% load":"No scent")+'</p></button>';
+ }).join("");
+ $$("[data-scent]").forEach(function(b){
+   b.addEventListener("click",function(){
+     var s=SCENTS[Number(b.getAttribute("data-scent"))];
+     state.scentName=s.name;state.frag=s.load;save();syncControls();render();
+     toast(s.name+" is on the bench at "+s.load+"%.");
+   });
+ });
+}
+
+function batchState(b){
+ var age=Math.floor((todayStart()-b.poured)/dayMs());
+ var left=b.cureDays-age;
+ return{age:age,left:left,pct:Math.max(0,Math.min(100,Math.round(age/b.cureDays*100))),ready:left<=0,readyDate:b.poured+b.cureDays*dayMs()};
+}
+function renderRack(){
+ var grid=$("#cureGrid");
+ if(!state.batches.length){
+   grid.innerHTML='<div class="card"><h3 class="serif" style="font-size:22px">The rack is empty</h3><p class="helper" style="margin:6px 0 0">Pour your first batch and put it here. Future you, six weeks from now, says thank you.</p></div>';
+ }else{
+   grid.innerHTML=state.batches.map(function(b){
+     var s=batchState(b);
+     return '<article class="batch"><button type="button" class="del" data-del="'+esc(b.id)+'" aria-label="Remove batch">×</button>'+
+      '<h3>'+esc(b.name)+'</h3>'+
+      '<p class="meta">Poured '+dateLabel(b.poured)+' · '+b.bars+' bars · day '+Math.max(0,s.age)+' of '+b.cureDays+'</p>'+
+      '<div class="meter"><i style="width:'+s.pct+'%"></i></div>'+
+      '<p class="meta" style="margin-top:10px">'+(s.ready?'<span class="ready">Ready to use.</span> Wrap it, gift it, enjoy it.':'<span class="ready">'+s.left+' days to go.</span> Ready around '+dateLabel(s.readyDate)+'.')+'</p></article>';
+   }).join("");
+   $$("[data-del]").forEach(function(btn){
+     btn.addEventListener("click",function(){
+       state.batches=state.batches.filter(function(b){return b.id!==btn.getAttribute("data-del")});
+       save();render();toast("Batch taken off the rack.");
+     });
+   });
+ }
+ var samples=state.batches.filter(function(b){return b.sample}).length;
+ $("#rackLine").textContent=state.batches.length
+   ? state.batches.length+(state.batches.length===1?" batch":" batches")+" resting"+(samples?" (including "+samples+" sample"+(samples===1?"":"s")+")":"")+". Airy shelf, out of direct sun, turn the bars once a week."
+   : "Nothing curing right now.";
+}
+$("#addBatch").addEventListener("click",function(){
+ var r=calc(state);
+ var name=$("#batchName").value.trim()||state.recipeName;
+ state.batches.unshift({id:"b"+Date.now(),name:name,poured:todayStart(),bars:r.bars,cureDays:42,sample:false});
+ $("#batchName").value="";save();render();
+ toast(name+" is on the rack — ready around "+dateLabel(todayStart()+42*dayMs())+".");
+});
+
+function renderSafety(){
+ $("#safetyList").innerHTML=SAFETY.map(function(s,i){
+   return '<label class="check"><input type="checkbox" data-safety="'+i+'"'+(state.safety[i]?" checked":"")+'><span><b>'+esc(s.t)+'</b><p>'+esc(s.p)+'</p></span></label>';
+ }).join("");
+ $$("[data-safety]").forEach(function(cb){
+   cb.addEventListener("change",function(){
+     state.safety[cb.getAttribute("data-safety")]=cb.checked;save();renderSafety();
+   });
+ });
+ var done=SAFETY.filter(function(s,i){return state.safety[i]}).length;
+ $("#safetyPlain").textContent=done===SAFETY.length
+   ? "All 8 safety habits ticked. Pour with confidence."
+   : done+" of 8 safety habits ticked."+(done>=5?" Nearly bench-ready.":"");
+}
+
+$("#guideGrid").innerHTML=GUIDES.map(function(g,i){
+ return '<article class="guide"><div class="n">'+(i+1)+'</div><h3>'+esc(g.t)+'</h3><p>'+esc(g.p)+'</p></article>';
+}).join("");
+
+$("#copyRecipe").addEventListener("click",function(){
+ var r=calc(state);
+ var lines=["SoapKit recipe — "+state.recipeName,
+  "Oils "+fmt(state.oilTotal)+" g · superfat "+state.superfat+"% · lye concentration "+state.conc+"%"];
+ r.rows.filter(function(row){return row.grams>=0.5}).forEach(function(row){
+   lines.push("- "+row.name+": "+fmt(Math.round(row.grams))+" g ("+(Math.round(row.pct*10)/10)+"%)");
+ });
+ lines.push("Lye (NaOH): "+fmt(r.lye,1)+" g");
+ lines.push("Water: "+fmt(Math.round(r.water))+" g");
+ lines.push("Scent ("+state.scentName+"): "+fmt(Math.round(r.frag))+" g");
+ lines.push("Batch: "+fmt(Math.round(r.batch))+" g, about "+r.bars+" bars of "+state.barWeight+" g");
+ lines.push("Cost: about ₹"+fmt(Math.round(r.cost))+" (₹"+fmt(Math.round(r.costBar))+" a bar)");
+ lines.push("Safety: goggles and gloves, lye into water, cure 6 weeks. Verify in a second calculator.");
+ var text=lines.join("\n");
+ function done(){toast("Recipe copied — paste it into your notes.")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(done,function(){fallback()});
+ }else fallback();
+ function fallback(){
+   var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+   ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done();
+ }
+});
+
+$("#removeSamples").addEventListener("click",function(){
+ var before=state.batches.length;
+ state.batches=state.batches.filter(function(b){return !b.sample});
+ save();render();
+ toast(before===state.batches.length?"No sample batches on the rack.":"Sample batches removed — yours stayed.");
+});
+var eraseArmed=false,eraseTimer=null;
+$("#eraseAll").addEventListener("click",function(){
+ if(!eraseArmed){
+   eraseArmed=true;this.textContent="Tap again to erase everything";
+   toast("This clears your recipe, rack and ticks on this device.");
+   var btn=this;eraseTimer=setTimeout(function(){eraseArmed=false;btn.textContent="Erase everything"},4000);
+   return;
+ }
+ clearTimeout(eraseTimer);eraseArmed=false;this.textContent="Erase everything";
+ state=seed();state.seen=true;save();syncControls();render();
+ toast("Fresh bench. Sample batches are back so you can explore.");
+});
+
+/* reveal on scroll */
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.08});
+ $$(".reveal").forEach(function(el){io.observe(el)});
+}else{$$(".reveal").forEach(function(el){el.classList.add("in")})}
+
+syncControls();render();
+window.SoapKit={OILS:OILS,PRESETS:PRESETS,SCENTS:SCENTS,SAFETY:SAFETY,GUIDES:GUIDES,PROPS:PROPS,calc:calc,batchState:batchState,getState:function(){return state}};
+})();
+</script>
+</body>
+</html>
